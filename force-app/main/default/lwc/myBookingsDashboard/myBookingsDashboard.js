@@ -29,8 +29,11 @@ const COLUMNS = [
         type: 'button',
         typeAttributes: {
             label: 'Cancel',
+            name: 'cancel',
             variant: 'destructive',
-            name: 'cancel'
+            disabled: {
+                fieldName: 'disableCancel'
+            }
         }
     }
 ];
@@ -45,7 +48,6 @@ export default class MyBookingsDashboard extends LightningElement {
     wiredResult;
 
     @track selectedBooking;
-
     @track showModal = false;
 
     @wire(getMyBookings)
@@ -55,7 +57,13 @@ export default class MyBookingsDashboard extends LightningElement {
 
         if (result.data) {
 
-            this.bookings = result.data;
+            this.bookings = result.data.map(row => {
+                return {
+                    ...row,
+                    disableCancel: row.Booking_Status__c === 'Cancelled'
+                };
+            });
+
             this.error = undefined;
 
         }
@@ -72,10 +80,14 @@ export default class MyBookingsDashboard extends LightningElement {
 
         const row = event.detail.row;
 
+        // Safety check
+        if (row.Booking_Status__c === 'Cancelled') {
+            return;
+        }
+
         if (event.detail.action.name === 'cancel') {
 
             this.selectedBooking = row;
-
             this.showModal = true;
 
         }
