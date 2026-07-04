@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Segment_Count__c</fullName>
+    <description>Segment Count</description>
+    <inlineHelpText>Segment Count</inlineHelpText>
+    <label>Segment Count</label>
+    <summaryForeignKey>Flight_Segment__c.Booking__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

@@ -1,0 +1,87 @@
+<template>
+    <lightning-card title="Booking Confirmation">
+
+        <template if:true={booking}>
+
+            <div class="slds-p-around_medium">
+
+                <h2 class="slds-text-heading_small">
+                    Flight Summary
+                </h2>
+
+                <p><strong>Booking:</strong> {booking.Name}</p>
+                <p><strong>Status:</strong> {booking.Booking_Status__c}</p>
+                <p><strong>Seats:</strong> {booking.Number_of_Seats__c}</p>
+                <p><strong>Seat Class:</strong> {booking.Seat_Class__c}</p>
+
+                <br/>
+
+                <p><strong>Base Fare:</strong> ₹{booking.Base_Fare__c}</p>
+                <p><strong>Taxes:</strong> ₹{booking.Taxes_Fees__c}</p>
+                <p><strong>Total Amount:</strong> ₹{booking.Total_Amount__c}</p>
+
+                <br/>
+
+                <h2 class="slds-text-heading_small">
+                    Passenger List
+                </h2>
+
+                <template if:true={passengers}>
+
+                    <template for:each={passengers} for:item="p">
+
+                        <div key={p.Id}
+                             class="slds-box slds-m-bottom_small">
+
+                            <p>
+                                <strong>{p.Name}</strong>
+                            </p>
+
+                            <p>
+                                {p.Passenger_Type__c}
+                            </p>
+
+                            <p>
+                                Seat :
+                                {p.Seat_Number__c}
+                            </p>
+
+                            <p>
+                                Meal :
+                                {p.Meal_Preference__c}
+                            </p>
+
+                        </div>
+
+                    </template>
+
+                </template>
+
+                <lightning-input
+                    type="checkbox"
+                    label="I agree to the Terms and Conditions"
+                    checked={termsAccepted}
+                    onchange={handleTerms}>
+                </lightning-input>
+
+                <br/>
+
+                <lightning-button
+                    variant="brand"
+                    label="Confirm Booking"
+                    onclick={confirmBooking}
+                    disabled={disableButton}>
+                </lightning-button>
+
+            </div>
+
+        </template>
+
+        <template if:true={loading}>
+            <lightning-spinner
+                alternative-text="Loading">
+            </lightning-spinner>
+        </template>
+
+    </lightning-card>
+</template>

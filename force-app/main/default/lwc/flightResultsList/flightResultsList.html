@@ -1,0 +1,23 @@
+<template>
+
+    <template if:true={flights}>
+
+        <lightning-card title="Available Flights">
+
+            <div class="slds-p-around_medium">
+
+                <lightning-datatable
+                    key-field="offerId"
+                    data={flights}
+                    columns={columns}
+                    onrowselection={handleRowSelection}
+                    max-row-selection="1">
+                </lightning-datatable>
+
+            </div>
+
+        </lightning-card>
+
+    </template>
+
+</template>

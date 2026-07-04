@@ -1,0 +1,34 @@
+<template>
+
+    <lightning-card title="Refund Status">
+
+        <div class="slds-p-around_medium">
+
+            <div class="slds-grid slds-gutters">
+
+                <div class={initiatedClass}>
+                    Initiated
+                </div>
+
+                <div class={processingClass}>
+                    Processing
+                </div>
+
+                <div class={completedClass}>
+                    Completed
+                </div>
+
+            </div>
+
+            <br/>
+
+            <p>
+                <strong>Current Status:</strong>
+                {status}
+            </p>
+
+        </div>
+
+    </lightning-card>
+
+</template>

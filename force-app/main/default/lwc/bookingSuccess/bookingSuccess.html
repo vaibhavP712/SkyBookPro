@@ -1,0 +1,62 @@
+<template>
+
+    <lightning-card title="Booking Successful">
+
+        <template if:true={booking}>
+
+            <div class="slds-p-around_large">
+
+                <h1 class="slds-text-heading_large">
+                    🎉 Booking Confirmed
+                </h1>
+
+                <br/>
+
+                <p>Your booking has been created successfully.</p>
+
+                <br/>
+
+                <p><strong>PNR:</strong> {booking.Name}</p>
+
+                <p><strong>Status:</strong> {booking.Booking_Status__c}</p>
+
+                <p><strong>Seat Class:</strong> {booking.Seat_Class__c}</p>
+
+                <p><strong>Passenger:</strong> {booking.Passenger__r.Name}</p>
+
+                <p><strong>Passengers:</strong> {booking.Number_of_Seats__c}</p>
+
+                <p><strong>Total Amount:</strong> ₹{booking.Total_Amount__c}</p>
+
+                <br/>
+
+                <lightning-button
+                    label="View Booking"
+                    variant="brand">
+                </lightning-button>
+
+                <lightning-button
+                    class="slds-m-left_small"
+                    label="Search Another Flight">
+                </lightning-button>
+
+                <lightning-button
+                    class="slds-m-left_small"
+                    label="Go to Dashboard">
+                </lightning-button>
+
+            </div>
+
+        </template>
+
+        <template if:false={booking}>
+
+            <lightning-spinner
+                alternative-text="Loading">
+            </lightning-spinner>
+
+        </template>
+
+    </lightning-card>
+
+</template>
