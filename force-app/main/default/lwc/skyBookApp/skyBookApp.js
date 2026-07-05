@@ -8,6 +8,7 @@ export default class SkyBookApp extends LightningElement {
 
     bookingId;
     bookingRecord;
+    bookingData;
     passengers = [];
 
     showSearch = true;
@@ -45,32 +46,44 @@ export default class SkyBookApp extends LightningElement {
 
     handleBookingComplete(event) {
 
-        this.bookingId = event.detail.bookingId;
+    this.bookingData = event.detail;
 
-        this.passengers = event.detail.passengers;
+    this.passengers = event.detail.passengers;
 
-        this.bookingRecord = {
+    this.bookingRecord = {
 
-            Id: this.bookingId,
-            Name: null
+        Name: 'Pending Confirmation',
 
-        };
+        Total_Amount__c: event.detail.totalAmount,
 
-        this.showPassenger = false;
-        this.showConfirmation = true;
+        Seat_Class__c: event.detail.cabinClass,
 
-    }
+        Number_of_Seats__c: event.detail.numberOfSeats,
+
+        Booking_Status__c: 'Draft',
+
+        Base_Fare__c: event.detail.totalAmount,
+
+        Taxes_Fees__c: 0
+
+    };
+
+    this.showPassenger = false;
+
+    this.showConfirmation = true;
+
+}
 
 
 
     handleBookingConfirmed(event) {
 
-        this.bookingId = event.detail;
+    this.bookingId = event.detail;
 
-        this.showConfirmation = false;
+    this.showConfirmation = false;
 
-        this.showSuccess = true;
+    this.showSuccess = true;
 
-    }
+}
 
 }

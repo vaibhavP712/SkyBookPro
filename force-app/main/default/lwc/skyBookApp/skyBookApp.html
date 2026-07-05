@@ -4,8 +4,7 @@
 
     <template if:true={showSearch}>
 
-        <c-flight-search-form
-            onsearchcomplete={handleSearchComplete}>
+        <c-flight-search-form onsearchcomplete={handleSearchComplete}>
         </c-flight-search-form>
 
     </template>
@@ -15,9 +14,7 @@
 
     <template if:true={showResults}>
 
-        <c-flight-results-list
-            flights={flights}
-            onselectflight={handleFlightSelection}>
+        <c-flight-results-list flights={flights} onselectflight={handleFlightSelection}>
         </c-flight-results-list>
 
     </template>
@@ -27,48 +24,32 @@
 
     <template if:true={showPassenger}>
 
-        <c-passenger-details-form
+        <c-passenger-details-form offer-id={selectedFlight.offerId} airline={selectedFlight.airline}
+            origin={selectedFlight.origin} destination={selectedFlight.destination}
+            departure-time={selectedFlight.departureTime} arrival-time={selectedFlight.arrivalTime}
+            flight-number={selectedFlight.flightNumber} total-amount={selectedFlight.totalAmount}
+            cabin-class={selectedFlight.cabinClass} onbookingcomplete={handleBookingComplete}>
 
-    offer-id={selectedFlight.offerId}
-    airline={selectedFlight.airline}
-    origin={selectedFlight.origin}
-    destination={selectedFlight.destination}
-
-    departure-time={selectedFlight.departureTime}
-    arrival-time={selectedFlight.arrivalTime}
-    flight-number={selectedFlight.flightNumber}
-
-    total-amount={selectedFlight.totalAmount}
-    cabin-class={selectedFlight.cabinClass}
-
-    onbookingcomplete={handleBookingComplete}>
-
-</c-passenger-details-form>
+        </c-passenger-details-form>
 
 
     </template>
-    
-<!-- Booking Confirmation -->
 
-<template if:true={showConfirmation}>
+    <!-- Booking Confirmation -->
 
-    <c-booking-confirmation
+    <template if:true={showConfirmation}>
 
-        booking={bookingRecord}
-        passengers={passengers}
+        <c-booking-confirmation booking={bookingRecord} passengers={passengers} booking-data={bookingData}
+            onbookingconfirmed={handleBookingConfirmed}>
+        </c-booking-confirmation>
 
-        onsuccess={handleBookingConfirmed}>
-
-    </c-booking-confirmation>
-
-</template>
+    </template>
 
     <!-- Success -->
 
     <template if:true={showSuccess}>
 
-        <c-booking-success
-            booking-id={bookingId}>
+        <c-booking-success booking-id={bookingId}>
         </c-booking-success>
 
     </template>
