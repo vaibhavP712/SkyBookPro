@@ -1,59 +1,81 @@
 <template>
+  <lightning-card title="Search Flights">
+    <div class="slds-p-around_medium">
+      <lightning-radio-group
+        label="Trip Type"
+        options={tripTypeOptions}
+        value={tripType}
+        type="radio"
+        onchange={handleTripTypeChange}
+      >
+      </lightning-radio-group>
 
-    <lightning-card title="Search Flights">
+      <br />
 
-        <div class="slds-p-around_medium">
+      <lightning-input
+        label="Origin Airport Code"
+        value={origin}
+        onchange={handleOrigin}
+      >
+      </lightning-input>
 
-            <lightning-input
-                label="Origin Airport Code"
-                value={origin}
-                onchange={handleOrigin}>
-            </lightning-input>
+      <lightning-input
+        label="Destination Airport Code"
+        value={destination}
+        onchange={handleDestination}
+      >
+      </lightning-input>
 
-            <lightning-input
-                label="Destination Airport Code"
-                value={destination}
-                onchange={handleDestination}>
-            </lightning-input>
+      <lightning-input
+        type="date"
+        label="Departure Date"
+        value={departureDate}
+        min={minDepartureDate}
+        onchange={handleDepartureDate}
+      >
+      </lightning-input>
 
-            <lightning-input
-                type="date"
-                label="Departure Date"
-                value={departureDate}
-                onchange={handleDepartureDate}>
-            </lightning-input>
+      <!-- Return Date - conditional on Round-Trip, via if:true per BRD §13.1 -->
+      <template if:true={isRoundTrip}>
+        <lightning-input
+          type="date"
+          label="Return Date"
+          value={returnDate}
+          min={minReturnDate}
+          onchange={handleReturnDate}
+        >
+        </lightning-input>
+      </template>
 
-            <lightning-input
-                type="number"
-                label="Adults"
-                value={adults}
-                min="1"
-                onchange={handleAdults}>
-            </lightning-input>
+      <lightning-input
+        type="number"
+        label="No of Seats"
+        value={adults}
+        min="1"
+        onchange={handleAdults}
+      >
+      </lightning-input>
 
-            <lightning-combobox
-                label="Cabin Class"
-                value={cabinClass}
-                options={cabinOptions}
-                onchange={handleCabinClass}>
-            </lightning-combobox>
+      <lightning-combobox
+        label="Cabin Class"
+        value={cabinClass}
+        options={cabinOptions}
+        onchange={handleCabinClass}
+      >
+      </lightning-combobox>
 
-            <br/>
+      <br />
 
-            <lightning-button
-                variant="brand"
-                label="Search Flights"
-                onclick={searchFlights}>
-            </lightning-button>
+      <lightning-button
+        variant="brand"
+        label="Search Flights"
+        onclick={searchFlights}
+      >
+      </lightning-button>
 
-            <template if:true={isLoading}>
-                <lightning-spinner
-                    alternative-text="Searching">
-                </lightning-spinner>
-            </template>
-
-        </div>
-
-    </lightning-card>
-
+      <template if:true={isLoading}>
+        <lightning-spinner alternative-text="Searching"> </lightning-spinner>
+      </template>
+    </div>
+  </lightning-card>
 </template>

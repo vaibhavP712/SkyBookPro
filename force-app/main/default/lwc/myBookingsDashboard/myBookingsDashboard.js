@@ -1,111 +1,133 @@
-import { LightningElement, wire, track } from 'lwc';
-import getMyBookings from '@salesforce/apex/MyBookingsController.getMyBookings';
-import { refreshApex } from '@salesforce/apex';
-
-const COLUMNS = [
-    {
-        label: 'Booking No',
-        fieldName: 'Name'
-    },
-    {
-        label: 'Booking Date',
-        fieldName: 'Booking_Date__c',
-        type: 'date'
-    },
-    {
-        label: 'Status',
-        fieldName: 'Booking_Status__c'
-    },
-    {
-        label: 'Seat Class',
-        fieldName: 'Seat_Class__c'
-    },
-    {
-        label: 'Amount',
-        fieldName: 'Total_Amount__c',
-        type: 'currency'
-    },
-    {
-        type: 'button',
-        typeAttributes: {
-            label: 'Cancel',
-            name: 'cancel',
-            variant: 'destructive',
-            disabled: {
-                fieldName: 'disableCancel'
-            }
-        }
-    }
-];
+import { LightningElement, wire, track } from "lwc";
+import getMyBookings from "@salesforce/apex/MyBookingsController.getMyBookings";
+import { refreshApex } from "@salesforce/apex";
 
 export default class MyBookingsDashboard extends LightningElement {
+  wiredResult;
 
-    columns = COLUMNS;
+  allBookings = [];
 
-    bookings;
-    error;
+  bookings = [];
 
-    wiredResult;
+  error;
 
-    @track selectedBooking;
-    @track showModal = false;
+  @track selectedBooking;
 
-    @wire(getMyBookings)
-    wiredBookings(result) {
+  @track showModal = false;
 
-        this.wiredResult = result;
+  // FIX: "View Details" now drills into bookingDetailView inline
+  // instead of navigating away to the standard record page - matches
+  // the BRD's treatment of it as a row action alongside "Cancel
+  // Booking" (which also opens inline, via cancellationModal), not a
+  // page redirect. NavigationMixin import removed since nothing else
+  // in this component uses it.
+  @track showDetail = false;
+  @track selectedDetailBookingId;
 
-        if (result.data) {
+  selectedFilter = "All";
 
-            this.bookings = result.data.map(row => {
-                return {
-                    ...row,
-                    disableCancel: row.Booking_Status__c === 'Cancelled'
-                };
-            });
+  @wire(getMyBookings)
+  wiredBookings(result) {
+    this.wiredResult = result;
 
-            this.error = undefined;
+    if (result.data) {
+      this.allBookings = result.data.map((row) => {
+        return {
+          ...row,
 
-        }
-        else if (result.error) {
+          disableCancel: row.Booking_Status__c === "Cancelled",
 
-            this.error = result.error.body.message;
-            this.bookings = undefined;
+          isConfirmed: row.Booking_Status__c === "Confirmed",
 
-        }
+          isDraft: row.Booking_Status__c === "Draft",
 
+          isCancelled: row.Booking_Status__c === "Cancelled"
+        };
+      });
+
+      this.applyFilter();
+
+      this.error = undefined;
+    } else if (result.error) {
+      this.error = result.error.body.message;
+
+      this.bookings = [];
+    }
+  }
+
+  /*---------------- Filter ----------------*/
+
+  handleFilter(event) {
+    this.selectedFilter = event.target.label;
+
+    this.applyFilter();
+  }
+
+  applyFilter() {
+    const today = new Date();
+
+    let filtered = [...this.allBookings];
+
+    if (this.selectedFilter === "Cancelled") {
+      filtered = filtered.filter(
+        (booking) => booking.Booking_Status__c === "Cancelled"
+      );
+    } else if (this.selectedFilter === "Upcoming") {
+      filtered = filtered.filter(
+        (booking) =>
+          booking.Booking_Date__c &&
+          new Date(booking.Booking_Date__c) >= today &&
+          booking.Booking_Status__c !== "Cancelled"
+      );
+    } else if (this.selectedFilter === "Past") {
+      filtered = filtered.filter(
+        (booking) =>
+          booking.Booking_Date__c && new Date(booking.Booking_Date__c) < today
+      );
     }
 
-    handleRowAction(event) {
+    this.bookings = filtered;
+  }
 
-        const row = event.detail.row;
+  /*---------------- View Details ----------------*/
 
-        // Safety check
-        if (row.Booking_Status__c === 'Cancelled') {
-            return;
-        }
+  handleView(event) {
+    this.selectedDetailBookingId = event.target.value;
+    this.showDetail = true;
+  }
 
-        if (event.detail.action.name === 'cancel') {
+  closeDetail() {
+    this.showDetail = false;
+    this.selectedDetailBookingId = undefined;
+  }
 
-            this.selectedBooking = row;
-            this.showModal = true;
+  /*---------------- Cancel ----------------*/
 
-        }
+  handleCancel(event) {
+    const bookingId = event.target.value;
 
+    const booking = this.bookings.find((b) => b.Id === bookingId);
+
+    if (!booking || booking.Booking_Status__c === "Cancelled") {
+      return;
     }
 
-    closeModal() {
+    this.selectedBooking = booking;
 
-        this.showModal = false;
+    this.showModal = true;
+  }
 
-    }
+  /*---------------- Close Modal ----------------*/
 
-    async handleCancelled() {
+  closeModal() {
+    this.showModal = false;
+  }
 
-        this.showModal = false;
+  /*---------------- After Cancellation ----------------*/
 
-        await refreshApex(this.wiredResult);
+  async handleCancelled() {
+    this.showModal = false;
 
-    }
-
+    await refreshApex(this.wiredResult);
+  }
 }

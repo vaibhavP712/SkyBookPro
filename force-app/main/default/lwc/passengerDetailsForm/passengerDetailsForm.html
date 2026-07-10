@@ -1,52 +1,153 @@
 <template>
+  <lightning-card title="Passenger Details">
+    <div class="slds-p-around_medium">
+      <!-- Primary passenger (existing Contact - required for Booking__c.Passenger__c lookup) -->
+      <h2 class="slds-text-heading_small">Primary Passenger (on file)</h2>
 
-    <lightning-card title="Passenger Details">
+      <lightning-input
+        label="Search Passenger"
+        value={searchKey}
+        onchange={handleSearch}
+      >
+      </lightning-input>
 
-        <div class="slds-p-around_medium">
+      <template if:true={hasSearchResults}>
+        <lightning-radio-group
+          label="Select Passenger"
+          options={passengerOptions}
+          value={selectedPassenger}
+          onchange={handlePassengerSelect}
+        >
+        </lightning-radio-group>
+      </template>
 
-            <lightning-input
-                label="Search Passenger"
-                value={searchKey}
-                onchange={handleSearch}>
-            </lightning-input>
+      <br />
 
-            <br/>
+      <lightning-input
+        type="number"
+        label="Number of Seats"
+        value={numberOfSeats}
+        min="1"
+        onchange={handleSeatChange}
+      >
+      </lightning-input>
 
-            <template if:true={passengers}>
+      <template if:true={isInternationalRoute}>
+        <div
+          class="slds-box slds-theme_info slds-m-top_small slds-m-bottom_small"
+        >
+          International route detected ({origin} &rarr; {destination}) -
+          passport number is required for each passenger.
+        </div>
+      </template>
 
-                <lightning-radio-group
-                    label="Select Passenger"
-                    options={passengerOptions}
-                    value={selectedPassenger}
-                    onchange={handlePassengerSelect}>
-                </lightning-radio-group>
+      <br />
 
+      <!-- Per-seat passenger sub-forms - BRD §13.3 -->
+      <h2 class="slds-text-heading_small">
+        Passenger Details ({numberOfSeats} seat(s))
+      </h2>
+
+      <template for:each={passengerForms} for:item="p">
+        <div key={p.key} class={p.boxClass}>
+          <p class="slds-text-heading_small slds-m-bottom_x-small">
+            Passenger {p.displayIndex}
+          </p>
+
+          <div class="slds-grid slds-wrap slds-gutters">
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-input
+                label="First Name"
+                data-index={p.index}
+                value={p.firstName}
+                maxlength="50"
+                required
+                onchange={handleFirstNameChange}
+              >
+              </lightning-input>
+            </div>
+
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-input
+                label="Last Name"
+                data-index={p.index}
+                value={p.lastName}
+                maxlength="50"
+                required
+                onchange={handleLastNameChange}
+              >
+              </lightning-input>
+            </div>
+
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-input
+                type="date"
+                label="Date of Birth"
+                data-index={p.index}
+                value={p.dob}
+                required
+                onchange={handleDobChange}
+              >
+              </lightning-input>
+            </div>
+
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-combobox
+                label="Passenger Type"
+                data-index={p.index}
+                value={p.passengerType}
+                options={passengerTypeOptions}
+                onchange={handlePassengerTypeChange}
+              >
+              </lightning-combobox>
+            </div>
+
+            <template if:true={isInternationalRoute}>
+              <div class="slds-col slds-size_1-of-2">
+                <lightning-input
+                  label="Passport Number"
+                  data-index={p.index}
+                  value={p.passportNumber}
+                  maxlength="20"
+                  required
+                  onchange={handlePassportChange}
+                >
+                </lightning-input>
+              </div>
             </template>
 
-            <br/>
+            <!-- Confirmed multi-select per docx §13.3 (the
+                             Admin PDF's "Picklist" label was stale) -->
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-dual-listbox
+                label="Meal Preference"
+                data-index={p.index}
+                source-label="Available"
+                selected-label="Chosen"
+                options={mealOptions}
+                value={p.mealPreference}
+                onchange={handleMealChange}
+              >
+              </lightning-dual-listbox>
+            </div>
+          </div>
 
-            <lightning-input
-                type="number"
-                label="Number of Seats"
-                value={numberOfSeats}
-                min="1"
-                onchange={handleSeatChange}>
-            </lightning-input>
-
-            <br/>
-
-            <lightning-button
-
-                variant="brand"
-
-                label="Book Flight"
-
-                onclick={bookFlight}>
-
-            </lightning-button>
-
+          <template if:true={p.hasError}>
+            <p class="slds-text-color_error slds-m-top_x-small">
+              Please complete all required fields for this passenger.
+            </p>
+          </template>
         </div>
+      </template>
 
-    </lightning-card>
+      <br />
 
+      <lightning-button
+        variant="brand"
+        label="Continue to Confirmation"
+        onclick={bookFlight}
+      >
+      </lightning-button>
+    </div>
+  </lightning-card>
 </template>

@@ -1,45 +1,127 @@
 <template>
+  <lightning-card title="My Bookings" icon-name="standard:travel_and_places">
+    <!-- Detail drill-down (replaces the old record-page navigation) -->
+    <template if:true={showDetail}>
+      <div class="slds-p-around_small">
+        <lightning-button
+          label="Back to My Bookings"
+          icon-name="utility:back"
+          onclick={closeDetail}
+        >
+        </lightning-button>
 
-    <lightning-card
-        title="My Bookings"
-        icon-name="standard:travel_and_places">
+        <br /><br />
 
-        <template if:true={bookings}>
-
-            <lightning-datatable
-                key-field="Id"
-                data={bookings}
-                columns={columns}
-                onrowaction={handleRowAction}
-                hide-checkbox-column>
-            </lightning-datatable>
-
-        </template>
-
-        <template if:true={error}>
-
-            <div class="slds-p-around_medium slds-text-color_error">
-                {error}
-            </div>
-
-        </template>
-
-    </lightning-card>
-
-    <template if:true={showModal}>
-
-        <c-cancellation-modal
-
-            booking-id={selectedBooking.Id}
-
-            booking-name={selectedBooking.Name}
-
-            booking-status={selectedBooking.Booking_Status__c}
-
-            oncancelled={handleCancelled}>
-
-        </c-cancellation-modal>
-
+        <c-booking-detail-view booking-id={selectedDetailBookingId}>
+        </c-booking-detail-view>
+      </div>
     </template>
 
+    <template if:false={showDetail}>
+      <!-- Filters -->
+
+      <div class="slds-p-around_small">
+        <lightning-button-group>
+          <lightning-button label="All" onclick={handleFilter}>
+          </lightning-button>
+
+          <lightning-button label="Upcoming" onclick={handleFilter}>
+          </lightning-button>
+
+          <lightning-button label="Past" onclick={handleFilter}>
+          </lightning-button>
+
+          <lightning-button label="Cancelled" onclick={handleFilter}>
+          </lightning-button>
+        </lightning-button-group>
+      </div>
+
+      <!-- Cards -->
+
+      <template if:true={bookings}>
+        <template for:each={bookings} for:item="booking">
+          <div key={booking.Id} class="slds-box slds-m-around_small">
+            <div class="slds-grid slds-wrap">
+              <!-- Left -->
+
+              <div class="slds-col slds-size_9-of-12">
+                <h2 class="slds-text-heading_small">{booking.Name}</h2>
+
+                <p>
+                  <strong>Date:</strong>
+
+                  <lightning-formatted-date-time
+                    value={booking.Booking_Date__c}
+                  >
+                  </lightning-formatted-date-time>
+                </p>
+
+                <p>
+                  <strong>Seat Class:</strong>
+
+                  {booking.Seat_Class__c}
+                </p>
+
+                <p>
+                  <strong>Amount:</strong>
+
+                  ₹{booking.Total_Amount__c}
+                </p>
+              </div>
+
+              <!-- Right -->
+
+              <div class="slds-col slds-size_3-of-12 slds-text-align_right">
+                <template if:true={booking.isConfirmed}>
+                  <span class="slds-badge slds-theme_success"> Confirmed </span>
+                </template>
+
+                <template if:true={booking.isDraft}>
+                  <span class="slds-badge slds-theme_warning"> Draft </span>
+                </template>
+
+                <template if:true={booking.isCancelled}>
+                  <span class="slds-badge slds-theme_error"> Cancelled </span>
+                </template>
+              </div>
+            </div>
+
+            <div class="slds-m-top_medium">
+              <lightning-button-group>
+                <lightning-button
+                  label="View Details"
+                  value={booking.Id}
+                  onclick={handleView}
+                >
+                </lightning-button>
+
+                <lightning-button
+                  label="Cancel"
+                  value={booking.Id}
+                  variant="destructive"
+                  disabled={booking.disableCancel}
+                  onclick={handleCancel}
+                >
+                </lightning-button>
+              </lightning-button-group>
+            </div>
+          </div>
+        </template>
+      </template>
+
+      <template if:true={error}>
+        <div class="slds-p-around_medium slds-text-color_error">{error}</div>
+      </template>
+    </template>
+  </lightning-card>
+
+  <template if:true={showModal}>
+    <c-cancellation-modal
+      booking-id={selectedBooking.Id}
+      booking-name={selectedBooking.Name}
+      booking-status={selectedBooking.Booking_Status__c}
+      oncancelled={handleCancelled}
+    >
+    </c-cancellation-modal>
+  </template>
 </template>

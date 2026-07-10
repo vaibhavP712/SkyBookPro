@@ -1,0 +1,83 @@
+<template>
+  <lightning-card
+    title="Booking Details"
+    icon-name="standard:travel_and_places"
+  >
+    <template if:true={booking}>
+      <div class="slds-p-around_medium">
+        <h2 class="slds-text-heading_small">Flight Summary</h2>
+
+        <p><strong>Booking:</strong> {booking.Name}</p>
+        <p><strong>Status:</strong> {booking.Booking_Status__c}</p>
+        <p><strong>Seats:</strong> {booking.Number_of_Seats__c}</p>
+        <p><strong>Seat Class:</strong> {booking.Seat_Class__c}</p>
+        <p>
+          <strong>Total Amount:</strong>
+          <lightning-formatted-number
+            value={booking.Total_Amount__c}
+            format-style="currency"
+          >
+          </lightning-formatted-number>
+        </p>
+
+        <br />
+
+        <h2 class="slds-text-heading_small">Passengers</h2>
+
+        <template if:true={hasPassengers}>
+          <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template for:each={passengers} for:item="p">
+                <tr key={p.Id}>
+                  <td>{p.Full_Passenger_Name__c}</td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </template>
+
+        <template if:false={hasPassengers}>
+          <p class="slds-text-color_weak">
+            No passenger details recorded for this booking yet.
+          </p>
+        </template>
+
+        <br />
+
+        <h2 class="slds-text-heading_small">Flight Segments</h2>
+
+        <template if:true={hasSegments}>
+          <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+            <thead>
+              <tr>
+                <th scope="col">Flight Number</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template for:each={segments} for:item="s">
+                <tr key={s.Id}>
+                  <td>{s.Flight_Number__c}</td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </template>
+
+        <template if:false={hasSegments}>
+          <p class="slds-text-color_weak">
+            No flight segments recorded for this booking yet.
+          </p>
+        </template>
+      </div>
+    </template>
+
+    <template if:true={error}>
+      <div class="slds-p-around_medium slds-text-color_error">{error}</div>
+    </template>
+  </lightning-card>
+</template>

@@ -1,71 +1,63 @@
 <template>
+  <lightning-card title="Agent Dashboard">
+    <div class="slds-p-around_medium">
+      <!-- Summary Metrics -->
 
-    <lightning-card title="Agent Dashboard">
-
-        <div class="slds-p-around_medium">
-
-            <!-- Summary Metrics -->
-
-            <div class="slds-grid slds-wrap slds-gutters">
-
-                <div class="slds-col slds-size_1-of-4">
-                    <div class="slds-box">
-                        <p class="slds-text-title">Today's Bookings</p>
-                        <h2>{metrics.todayBookings}</h2>
-                    </div>
-                </div>
-
-                <div class="slds-col slds-size_1-of-4">
-                    <div class="slds-box">
-                        <p class="slds-text-title">Today's Revenue</p>
-                        <h2>₹{metrics.todayRevenue}</h2>
-                    </div>
-                </div>
-
-                <div class="slds-col slds-size_1-of-4">
-                    <div class="slds-box">
-                        <p class="slds-text-title">Pending Group Approvals</p>
-                        <h2>{metrics.pendingGroups}</h2>
-                    </div>
-                </div>
-
-                <div class="slds-col slds-size_1-of-4">
-                    <div class="slds-box">
-                        <p class="slds-text-title">Cancellation Cases</p>
-                        <h2>{metrics.cancellations}</h2>
-                    </div>
-                </div>
-
-            </div>
-
-            <br/>
-
-            <!-- Quick Actions -->
-
-            <lightning-button
-                label="Search New Flight"
-                onclick={searchFlight}>
-            </lightning-button>
-
-            <lightning-button
-                class="slds-m-left_small"
-                label="Create Walk-in Booking"
-                onclick={walkInBooking}>
-            </lightning-button>
-
-            <br/><br/>
-
-            <!-- Recent Bookings -->
-
-            <lightning-datatable
-                key-field="Id"
-                data={bookings}
-                columns={columns}
-                hide-checkbox-column>
-            </lightning-datatable>
-
+      <div class="slds-grid slds-wrap slds-gutters">
+        <div class="slds-col slds-size_1-of-4">
+          <div class="slds-box">
+            <p class="slds-text-title">Today's Bookings</p>
+            <h2>{metrics.todayBookings}</h2>
+          </div>
         </div>
 
-    </lightning-card>
+        <div class="slds-col slds-size_1-of-4">
+          <div class="slds-box">
+            <p class="slds-text-title">Today's Revenue</p>
+            <h2>₹{metrics.todayRevenue}</h2>
+          </div>
+        </div>
 
+        <div class="slds-col slds-size_1-of-4">
+          <div class="slds-box">
+            <p class="slds-text-title">Pending Group Approvals</p>
+            <h2>{metrics.pendingGroups}</h2>
+          </div>
+        </div>
+
+        <div class="slds-col slds-size_1-of-4">
+          <div class="slds-box">
+            <p class="slds-text-title">Cancellation Cases</p>
+            <h2>{metrics.cancellations}</h2>
+          </div>
+        </div>
+      </div>
+
+      <br />
+
+      <!-- Quick Actions -->
+
+      <lightning-button label="Search New Flight" onclick={handleSearchFlight}>
+      </lightning-button>
+
+      <lightning-button
+        class="slds-m-left_small"
+        label="Create Walk-in Booking"
+        onclick={handleWalkInBooking}
+      >
+      </lightning-button>
+
+      <br /><br />
+
+      <!-- Recent Bookings -->
+
+      <lightning-datatable
+        key-field="Id"
+        data={bookings}
+        columns={columns}
+        hide-checkbox-column
+      >
+      </lightning-datatable>
+    </div>
+  </lightning-card>
 </template>

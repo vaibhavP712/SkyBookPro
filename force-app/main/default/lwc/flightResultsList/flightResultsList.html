@@ -1,23 +1,66 @@
 <template>
+  <lightning-card title="Available Flights">
+    <div class="slds-p-around_medium">
+      <!-- Filter & Sort Controls (BRD §13.2 - previously missing entirely) -->
+      <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+        <div class="slds-col slds-size_1-of-4">
+          <lightning-input
+            label="Filter by Airline"
+            value={airlineFilter}
+            onchange={handleAirlineFilterChange}
+          >
+          </lightning-input>
+        </div>
 
-    <template if:true={flights}>
+        <div class="slds-col slds-size_1-of-4">
+          <lightning-slider
+            label="Max Price"
+            min="0"
+            max={maxPossiblePrice}
+            value={maxPriceFilter}
+            onchange={handleMaxPriceChange}
+          >
+          </lightning-slider>
+        </div>
 
-        <lightning-card title="Available Flights">
+        <div class="slds-col slds-size_1-of-4">
+          <lightning-combobox
+            label="Sort By"
+            value={sortBy}
+            options={sortOptions}
+            onchange={handleSortByChange}
+          >
+          </lightning-combobox>
+        </div>
 
-            <div class="slds-p-around_medium">
+        <div class="slds-col slds-size_1-of-4">
+          <lightning-combobox
+            label="Sort Direction"
+            value={sortDirection}
+            options={sortDirectionOptions}
+            onchange={handleSortDirectionChange}
+          >
+          </lightning-combobox>
+        </div>
+      </div>
 
-                <lightning-datatable
-                    key-field="offerId"
-                    data={flights}
-                    columns={columns}
-                    onrowselection={handleRowSelection}
-                    max-row-selection="1">
-                </lightning-datatable>
+      <!-- Results: now flightResultCard children instead of a datatable -->
+      <template if:true={hasFlights}>
+        <template for:each={visibleFlights} for:item="flight">
+          <c-flight-result-card
+            key={flight.offerId}
+            offer={flight}
+            onofferselected={handleOfferSelected}
+          >
+          </c-flight-result-card>
+        </template>
+      </template>
 
-            </div>
-
-        </lightning-card>
-
-    </template>
-
+      <template if:false={hasFlights}>
+        <p class="slds-text-align_center slds-text-color_weak">
+          No flights match your current filters.
+        </p>
+      </template>
+    </div>
+  </lightning-card>
 </template>
